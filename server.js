@@ -22,14 +22,27 @@ app.use(bodyParser.json());
 /* ====================
    📌 STATIC FILES
 ==================== */
-// Serve static files from the 'frontend' directory (sibling to 'backend')
+// Check if 'frontend' directory exists (it will in local dev, but not in Vercel backend deployment)
+const fs = require('fs');
 const FRONTEND_DIR = path.join(__dirname, '../frontend');
-app.use(express.static(FRONTEND_DIR));
+const hasFrontend = fs.existsSync(FRONTEND_DIR);
 
-// Default route → CustomerLogin.html
-app.get('/', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'CustomerLogin.html'));
-});
+if (hasFrontend) {
+  app.use(express.static(FRONTEND_DIR));
+  // Default route → CustomerLogin.html
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(FRONTEND_DIR, 'CustomerLogin.html'));
+  });
+} else {
+  // Production / Backend-only mode
+  app.get('/', (req, res) => {
+    res.send({
+      message: "✅ Smart Cart Backend is Running",
+      info: "Frontend is hosted separately.",
+      status: "active"
+    });
+  });
+}
 
 /* ====================
    📌 DATABASE — Optimized Connection Pool
